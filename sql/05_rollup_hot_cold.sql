@@ -1,0 +1,1 @@
+﻿-- move orders older than 90 days into daily_customer_summary

@@ -1,0 +1,34 @@
+{% from "_macros.html" import theme_btn, logo, flashes %}
+<!doctype html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>{% block title %}Sign in{% endblock %} &middot; Retail Discount Intelligence</title>
+</head>
+<body>
+<div class="auth">
+  <section class="auth-aside">
+    <a class="logo" href="{{ url_for('login') }}">{{ logo() }}<span>Retail Discount<small>Intelligence</small></span></a>
+    <div>
+      <h2>Know which customers need a discount, and which do not.</h2>
+      <p>Segments, churn risk and margin-aware discount targeting for Indian e-commerce, in one dashboard.</p>
+      <ul class="auth-points">
+        <li><span class="dot">&#10003;</span><span>Repeat vs one-time customers across Flipkart, Amazon, Myntra, Meesho and JioMart</span></li>
+        <li><span class="dot">&#10003;</span><span>Discount Dependency Score: who buys only on sale</span></li>
+        <li><span class="dot">&#10003;</span><span>Executive PDF, MIS Excel and SQL report downloads</span></li>
+      </ul>
+    </div>
+    <div class="fine">Simulated data &middot; for learning and research</div>
+  </section>
+  <section class="auth-main">
+    <div class="auth-top">{{ theme_btn() }}</div>
+    <div class="auth-center"><div class="auth-card">
+      {{ flashes() }}
+      {% block card %}{% endblock %}
+    </div></div>
+    <div class="auth-foot">&copy; Retail Discount Intelligence</div>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

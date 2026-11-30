@@ -1,0 +1,53 @@
+{% from "_macros.html" import icon, theme_btn, logo, flashes %}
+<!doctype html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>{% block title %}Retail Discount Intelligence{% endblock %}</title>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<label for="nav-toggle" class="scrim"></label>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="logo" href="{{ url_for('overview') }}">{{ logo() }}<span>Retail Discount<small>Intelligence</small></span></a>
+    <nav class="side-nav">
+      <div class="side-label">Dashboard</div>
+      <a href="{{ url_for('overview') }}" class="{{ 'on' if endpoint == 'overview' }}">{{ icon('overview') }}Overview</a>
+      <a href="{{ url_for('segments') }}" class="{{ 'on' if endpoint == 'segments' }}">{{ icon('segments') }}Segments</a>
+      <a href="{{ url_for('platforms') }}" class="{{ 'on' if endpoint == 'platforms' }}">{{ icon('platforms') }}Platforms</a>
+      <a href="{{ url_for('policy') }}" class="{{ 'on' if endpoint == 'policy' }}">{{ icon('policy') }}Discount policy</a>
+      {% if role == 'admin' %}
+      <div class="side-label">Admin</div>
+      <a href="{{ url_for('at_risk') }}" class="{{ 'on' if endpoint == 'at_risk' }}">{{ icon('at-risk') }}At-risk customers</a>
+      <a href="{{ url_for('users') }}" class="{{ 'on' if endpoint == 'users' }}">{{ icon('users') }}Users</a>
+      {% endif %}
+      <div class="side-label">Me</div>
+      <a href="{{ url_for('account') }}" class="{{ 'on' if endpoint == 'account' }}">{{ icon('account') }}Account</a>
+    </nav>
+    <div class="side-foot">
+      <div class="me"><div class="avatar">{{ user[0] }}</div>
+        <div class="who"><b title="{{ user }}">{{ user }}</b><span class="badge {{ role }}">{{ role }}</span></div></div>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn ghost block" type="submit">{{ icon('logout') }}Log out</button>
+      </form>
+    </div>
+  </aside>
+  <div class="content">
+    <header class="topbar">
+      <label for="nav-toggle" class="burger" aria-label="Menu">{{ icon('menu') }}</label>
+      <span class="spacer"></span>
+      {{ theme_btn() }}
+    </header>
+    <main>
+      {{ flashes() }}
+      {% block content %}{% endblock %}
+    </main>
+    <footer>{% if source == 'csv' %}CSV test mode &middot; {% endif %}All data shown is simulated.</footer>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

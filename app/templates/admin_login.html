@@ -1,0 +1,16 @@
+{% extends "base_auth.html" %}
+{% from "_macros.html" import pw_field %}
+{% block title %}Admin login{% endblock %}
+{% block card %}
+<h1>Admin sign in</h1>
+<p class="sub">Only administrators can sign in here.</p>
+<div class="tabs"><a href="{{ url_for('login') }}">User</a><a href="{{ url_for('admin_login') }}" class="on">Admin</a></div>
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label class="field"><span>Admin email</span><input type="email" name="email" autocomplete="username" required autofocus></label>
+  {{ pw_field('password', 'Password') }}
+  <button type="submit" class="btn block">Sign in as admin</button>
+</form>
+<div class="auth-links"><a href="{{ url_for('forgot') }}">Forgot password?</a></div>
+{% endblock %}

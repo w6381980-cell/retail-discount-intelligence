@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Platforms{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Platforms and repeat customers</h1></div>
+<section class="card">
+  <p><strong>{{ '%.0f'|format(cross) }}%</strong> of customers bought on more than one platform.</p>
+  <div class="chartbox"><canvas id="rep"></canvas></div>
+  <p class="muted small">Repeat rate = customers with 2 or more orders on that platform / customers on that platform.</p>
+</section>
+<section class="card">
+  <div class="tablewrap"><table>
+    <thead><tr><th>Platform</th><th>Customers</th><th>Orders</th><th>Revenue (Rs.)</th><th>Avg order (Rs.)</th><th>Repeat rate %</th><th>Discounted orders %</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td>{{ r.platform_name }}</td><td>{{ r.customers|inr }}</td><td>{{ r.orders|inr }}</td><td>{{ r.revenue|inr }}</td><td>{{ r.aov|inr }}</td>
+      <td>{{ '%.1f'|format(r.repeat_rate_pct) }}</td><td>{{ '%.1f'|format(r.discount_order_pct) }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const rows = {{ rows|tojson }};
+Theme.chart('rep', t => ({type: 'bar',
+  data: {labels: rows.map(r => r.platform_name), datasets: [
+    {label: 'Repeat rate %', data: rows.map(r => r.repeat_rate_pct), backgroundColor: t.c[0], borderRadius: 6},
+    {label: 'Discounted orders %', data: rows.map(r => r.discount_order_pct), backgroundColor: t.c[2], borderRadius: 6}]},
+  options: {responsive: true, maintainAspectRatio: false}}));
+</script>
+{% endblock %}

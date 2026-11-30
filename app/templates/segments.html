@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Segments{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Customer segments</h1></div>
+<section class="card">
+  <div class="chartbox"><canvas id="share"></canvas></div>
+</section>
+<section class="card">
+  <div class="tablewrap"><table>
+    <thead><tr><th>Segment</th><th>Customers</th><th>% customers</th><th>% revenue</th><th>Avg order (Rs.)</th><th>Avg orders</th><th>Avg DDS</th><th>Margin CLV (Rs.)</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td>{{ r.segment }}</td><td>{{ r.customers|inr }}</td><td>{{ '%.1f'|format(r.customer_share_pct) }}</td><td>{{ '%.1f'|format(r.revenue_share_pct) }}</td>
+      <td>{{ r.avg_aov|inr }}</td><td>{{ '%.1f'|format(r.avg_orders) }}</td><td>{{ '%.2f'|format(r.avg_dds) }}</td><td>{{ r.avg_margin_clv|inr }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>What to do with each segment</h2>
+  <ul class="plain">{% for r in rows %}<li><strong>{{ r.segment }}:</strong> {{ actions[r.segment] }}</li>{% endfor %}</ul>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const rows = {{ rows|tojson }};
+Theme.chart('share', t => ({type: 'bar',
+  data: {labels: rows.map(r => r.segment), datasets: [
+    {label: '% of customers', data: rows.map(r => r.customer_share_pct), backgroundColor: t.c[5], borderRadius: 6},
+    {label: '% of revenue', data: rows.map(r => r.revenue_share_pct), backgroundColor: t.c[0], borderRadius: 6}]},
+  options: {responsive: true, maintainAspectRatio: false, indexAxis: 'y'}}));
+</script>
+{% endblock %}

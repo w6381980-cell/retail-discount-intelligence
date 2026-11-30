@@ -1,0 +1,15 @@
+﻿# Retail Discount Intelligence - Python libraries
+# Install:  pip install -r requirements.txt
+# Exact versions that worked on your PC:  pip freeze > requirements-lock.txt
+flask>=3.0
+pandas>=2.2
+numpy>=1.26
+sqlalchemy>=2.0
+pyodbc>=5.0
+python-dotenv>=1.0
+scikit-learn>=1.4
+xgboost>=2.0
+shap>=0.45
+matplotlib>=3.8
+reportlab>=4.0
+openpyxl>=3.1

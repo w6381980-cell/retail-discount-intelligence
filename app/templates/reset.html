@@ -1,0 +1,14 @@
+{% extends "base_auth.html" %}
+{% from "_macros.html" import pw_field %}
+{% block title %}Choose a new password{% endblock %}
+{% block card %}
+<h1>Choose a new password</h1>
+<p class="sub">For {{ email }}</p>
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {{ pw_field('new', 'New password', 'new-password', 'At least 8 characters, with a letter and a digit.') }}
+  {{ pw_field('again', 'Repeat new password', 'new-password') }}
+  <button type="submit" class="btn block">Save new password</button>
+</form>
+{% endblock %}

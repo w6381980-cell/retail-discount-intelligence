@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Users</h1><span class="muted">{{ rows|length }} accounts</span></div>
+{% if msg %}<div class="alert ok">{{ msg }}</div>{% endif %}
+{% if err %}<div class="alert error">{{ err }}</div>{% endif %}
+
+<section class="card">
+  <h2>Add user</h2>
+  <form method="post" class="row-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="action" value="create">
+    <label class="field"><span>Email</span><input type="email" name="email" required></label>
+    <label class="field"><span>Password</span><input type="text" name="password" autocomplete="off" required minlength="8"></label>
+    <label class="field"><span>Role</span><select name="role"><option value="viewer">viewer</option><option value="admin">admin</option></select></label>
+    <button class="btn" type="submit">Add user</button>
+  </form>
+  <p class="muted small" style="margin:12px 0 0">Viewer: dashboards and downloads. Admin: also At-risk list, SQL report and this page. People can also register themselves (viewer only).</p>
+</section>
+
+<section class="card">
+  <h2>All users</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Email</th><th>Role</th><th>Last login</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.email }}{% if r.email == user %} <span class="muted">(you)</span>{% endif %}</td>
+        <td>
+          <form method="post" class="inline">
+            <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="role">
+            <input type="hidden" name="email" value="{{ r.email }}">
+            <select name="role" class="input" onchange="this.form.submit()">
+              <option value="viewer" {{ 'selected' if r.role == 'viewer' }}>viewer</option>
+              <option value="admin" {{ 'selected' if r.role == 'admin' }}>admin</option>
+            </select>
+          </form>
+        </td>
+        <td>{{ r.last_login|dt }}</td>
+        <td>
+          <form method="post" class="inline">
+            <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="reset">
+            <input type="hidden" name="email" value="{{ r.email }}">
+            <input type="text" class="input" name="password" placeholder="new password" minlength="8" autocomplete="off" required>
+            <button class="btn ghost" type="submit">Reset</button>
+          </form>
+          {% if r.email != user %}
+          <form method="post" class="inline" onsubmit="return confirm('Delete {{ r.email }}?')">
+            <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="delete">
+            <input type="hidden" name="email" value="{{ r.email }}">
+            <button class="btn ghost" type="submit">Delete</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>Recent activity</h2>
+  {% if events %}
+  <div class="tablewrap"><table>
+    <thead><tr><th>When</th><th>Who</th><th>Event</th><th>IP</th></tr></thead>
+    <tbody>{% for e in events %}
+      <tr><td>{{ e.at|dt('%d %b %H:%M:%S') if e.at else '' }}</td><td>{{ e.email }}</td><td>{{ e.event }}</td><td>{{ e.ip }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">No activity yet (run sql\06_auth_upgrade.sql and sql\07_auth_fix.sql once to enable the log).</p>{% endif %}
+</section>
+{% endblock %}

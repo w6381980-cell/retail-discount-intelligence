@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}At-risk customers{% endblock %}
+{% block content %}
+<div class="page-head"><h1>At-risk customers</h1><span class="muted">Top 100 by priority = churn probability x CLV. Win back only customers whose margin-adjusted CLV is positive.</span></div>
+<section class="card">
+  <div class="tablewrap"><table>
+    <thead><tr><th>Customer</th><th>Churn prob.</th><th>CLV (Rs.)</th><th>Margin CLV (Rs.)</th><th>Avg order (Rs.)</th><th>Orders</th><th>Days since last</th><th>DDS</th><th>Type</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td>{{ r.customer_id }}</td><td>{{ '%.2f'|format(r.churn_prob) }}</td><td>{{ r.clv_estimate|inr }}</td><td>{{ r.clv_margin_adj|inr }}</td>
+      <td>{{ r.aov|inr }}</td><td>{{ r.frequency }}</td><td>{{ r.recency_days }}</td><td>{{ '%.2f'|format(r.discount_share) }}</td><td>{{ r.dds_type.replace('_', ' ') }}</td></tr>
+    {% else %}<tr><td colspan="9">No at-risk customers yet. Run churn_model.py and segment.py.</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

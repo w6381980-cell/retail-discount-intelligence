@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Overview</h1><span class="muted">Data as of {{ k.as_of }}</span></div>
+<section class="cards">
+  {% for label, value, note in cards %}
+  <div class="card kpi"><div class="lbl">{{ label }}</div><div class="big">{{ value }}</div><div class="muted small">{{ note }}</div></div>
+  {% endfor %}
+</section>
+<section class="card">
+  <h2>Summary</h2>
+  <p>{{ summary }}</p>
+  <p class="muted small">Summary type: {{ summary_source }}</p>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('dl_pdf') }}">Download dashboard (PDF)</a>
+    <a class="btn" href="{{ url_for('dl_mis') }}">Download MIS file (Excel)</a>
+    {% if role == 'admin' %}<a class="btn" href="{{ url_for('dl_sql') }}">Download SQL report (Excel)</a>{% endif %}
+  </div>
+</section>
+<section class="grid2">
+  <div class="card"><h2>Monthly revenue</h2><div class="chartbox"><canvas id="rev"></canvas></div></div>
+  <div class="card"><h2>Customers by segment</h2><div class="chartbox"><canvas id="seg"></canvas></div></div>
+</section>
+<section class="card">
+  <h2>Discount dependency (DDS type)</h2>
+  <div class="chartbox short"><canvas id="dds"></canvas></div>
+  <p class="muted small">DDS = share of a customer's orders with a discount or on a sale day. Types need at least 3 orders.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const monthly = {{ monthly|tojson }}, seg = {{ seg|tojson }}, dds = {{ dds|tojson }};
+Theme.chart('rev', t => ({type: 'line',
+  data: {labels: monthly.map(m => m.month), datasets: [{label: 'Revenue (Rs.)', data: monthly.map(m => m.revenue),
+    borderColor: t.c[0], backgroundColor: t.c[0] + '22', fill: true, tension: .25, pointRadius: 0}]},
+  options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}}}}));
+Theme.chart('seg', t => ({type: 'doughnut',
+  data: {labels: seg.map(s => s.segment), datasets: [{data: seg.map(s => s.customers), backgroundColor: t.c, borderColor: t.surface, borderWidth: 2}]},
+  options: {responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: {legend: {position: 'bottom'}}}}));
+Theme.chart('dds', t => ({type: 'bar',
+  data: {labels: dds.map(d => d.dds_type.replaceAll('_', ' ')), datasets: [{label: 'Customers', data: dds.map(d => d.customers), backgroundColor: t.c[0], borderRadius: 6}]},
+  options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}}}}));
+</script>
+{% endblock %}

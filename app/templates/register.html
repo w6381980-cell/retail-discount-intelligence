@@ -1,0 +1,16 @@
+{% extends "base_auth.html" %}
+{% from "_macros.html" import pw_field %}
+{% block title %}Create account{% endblock %}
+{% block card %}
+<h1>Create your account</h1>
+<p class="sub">New accounts get viewer access: dashboards and downloads.</p>
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label class="field"><span>Email</span><input type="email" name="email" value="{{ email or '' }}" autocomplete="username" required autofocus></label>
+  {{ pw_field('password', 'Password', 'new-password', 'At least 8 characters, with a letter and a digit.') }}
+  {{ pw_field('again', 'Repeat password', 'new-password') }}
+  <button type="submit" class="btn block">Create account</button>
+</form>
+<div class="auth-links"><span class="muted">Already registered?</span><a href="{{ url_for('login') }}">Log in</a></div>
+{% endblock %}

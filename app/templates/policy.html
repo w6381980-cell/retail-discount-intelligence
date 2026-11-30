@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Discount policy{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Discount targeting policies</h1></div>
+<section class="card notice">
+  <strong>Read this first.</strong> These numbers come from a simulation with an assumed customer response, not from a
+  real experiment. They show when targeting by Discount Dependency Score (DDS) could pay off, not proof that it does.
+</section>
+{% if rows %}
+<section class="card">
+  <h2>Expected incremental margin, next 90 days (response link LAMBDA = 0.5)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Policy</th><th>Customers offered</th><th>Discount given (Rs.)</th><th>Incremental margin (Rs.)</th><th>95% range</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><td>{{ r.policy }}</td><td>{{ r.targeted|inr }}</td><td>{{ r.discount_spend|inr }}</td><td class="{{ 'neg' if r.incr_margin < 0 else 'pos' }}">{{ r.incr_margin|inr }}</td>
+      <td>{{ r.incr_margin_ci_low|inr }} to {{ r.incr_margin_ci_high|inr }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% if chart %}<section class="card"><h2>Sensitivity to the response assumption</h2><div class="imgwrap"><img class="fluid" src="{{ url_for('policy_chart') }}" alt="Incremental margin of each policy for different values of LAMBDA"></div></section>{% endif %}
+{% else %}
+<section class="card"><p>No policy results yet. Run <code>python src\policy_sim.py</code> on the server.</p></section>
+{% endif %}
+{% endblock %}

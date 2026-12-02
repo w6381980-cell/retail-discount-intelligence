@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 DATA_SOURCE = os.getenv("DATA_SOURCE", "sql").lower()
 SEGMENT_ORDER = ["Loyal High-Value", "Regular", "Discount-Driven", "New / Growing", "At-Risk", "Lapsed"]
-TTL_SECONDS = 600
+TTL_SECONDS = int(os.getenv("DATA_TTL_SECONDS", "600"))   # Azure free SQL: set 86400 so the database can sleep
 _cache = {"t": 0.0, "data": None}
 _lock = threading.Lock()
 _refreshing = {"busy": False}

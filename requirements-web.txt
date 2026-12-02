@@ -1,0 +1,11 @@
+# Libraries the WEBSITE needs (smaller than requirements.txt, which also has the model libraries)
+flask>=3.0
+gunicorn>=22.0
+pandas>=2.2
+numpy>=1.26
+sqlalchemy>=2.0
+psycopg[binary]>=3.1
+python-dotenv>=1.0
+matplotlib>=3.8
+reportlab>=4.0
+openpyxl>=3.1

@@ -32,6 +32,9 @@ if SECRET_KEY in ("", "change-me"):
     SECRET_KEY = secrets.token_hex(32)
     print("[warning] SECRET_KEY not set in .env - using a random one (logins reset on restart).")
 app.secret_key = SECRET_KEY
+if os.getenv("BEHIND_PROXY", "0") == "1":      # hosted behind a TLS proxy (Render, Azure, ...): trust its headers
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
                   SESSION_COOKIE_SECURE=os.getenv("HTTPS", "0") == "1",
                   PERMANENT_SESSION_LIFETIME=8 * 3600)
@@ -290,6 +293,12 @@ def users():
                            msg=msg, err=err)
 
 
+@app.route("/healthz")
+def healthz():
+    """For the hosting platform's health check: no login, no database."""
+    return {"status": "ok"}
+
+
 @app.route("/")
 def index():
     return redirect(url_for("overview"))
@@ -400,6 +409,10 @@ def _warm():
     except Exception as e:
         print(f"[warm-up skipped] {type(e).__name__}: {e}")
 
+
+if __name__ != "__main__" and os.getenv("WARM_ON_IMPORT", "0") == "1":     # gunicorn / hosting
+    import threading
+    threading.Thread(target=_warm, daemon=True).start()
 
 if __name__ == "__main__":
     import threading

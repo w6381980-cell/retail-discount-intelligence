@@ -1,0 +1,20 @@
+# Website image: Flask + gunicorn + Microsoft ODBC Driver 18 for SQL Server
+FROM python:3.12-slim-bookworm
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 ACCEPT_EULA=Y \
+    WARM_ON_IMPORT=1 BEHIND_PROXY=1 HTTPS=1 MPLBACKEND=Agg
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl gnupg ca-certificates unixodbc-dev \
+ && curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
+ && curl -fsSL https://packages.microsoft.com/config/debian/12/prod.list -o /etc/apt/sources.list.d/mssql-release.list \
+ && apt-get update && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /srv
+COPY requirements-web.txt .
+RUN pip install --no-cache-dir -r requirements-web.txt
+COPY app ./app
+COPY src ./src
+COPY reports ./reports
+ENV DATA_SOURCE=sql
+EXPOSE 8000
+# one worker + threads: the data cache and the background AI summary live in the process memory
+CMD ["sh", "-c", "gunicorn --chdir app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:${PORT:-8000} app:app"]

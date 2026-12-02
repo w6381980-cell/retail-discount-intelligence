@@ -1,7 +1,8 @@
 ﻿r"""
 config.py - reads .env and builds the SQL Server connection URL.
 
-.env (copy from .env.example):
+ONLINE (free Postgres on Neon): set only   DB_URL=postgresql://user:password@host/dbname?sslmode=require
+LOCAL SQL Server - .env (copy from .env.example):
     DB_SERVER=localhost\SQLEXPRESS     <- the name shown in the SSMS connect box
     DB_NAME=RetailDI
     DB_USER=                           <- leave empty to use Windows login
@@ -25,6 +26,10 @@ DB_DRIVER = os.getenv("DB_DRIVER", "auto").strip()
 SECRET_KEY = os.getenv("SECRET_KEY", "change-me")
 # optional full override (used for quick tests), e.g. sqlite:///test.db
 DB_URL_OVERRIDE = os.getenv("DB_URL", "").strip()
+# Neon / Supabase / Render give "postgresql://..." or "postgres://..."; SQLAlchemy needs the psycopg driver name
+for _old in ("postgres://", "postgresql://"):
+    if DB_URL_OVERRIDE.startswith(_old):
+        DB_URL_OVERRIDE = "postgresql+psycopg://" + DB_URL_OVERRIDE[len(_old):]
 
 SYNTH_DIR = ROOT / "data" / "synthetic"
 
@@ -46,15 +51,24 @@ def pick_driver():
     )
 
 
-def connection_url():
-    if DB_URL_OVERRIDE:
-        return DB_URL_OVERRIDE
+def odbc_connection_string():
     driver = pick_driver()
     parts = [f"DRIVER={{{driver}}}", f"SERVER={DB_SERVER}", f"DATABASE={DB_NAME}"]
     if DB_USER:
         parts += [f"UID={DB_USER}", f"PWD={DB_PASSWORD}"]
     else:
         parts += ["Trusted_Connection=yes"]
+    azure = DB_SERVER.lower().rstrip().endswith("database.windows.net")
+    trust = os.getenv("DB_TRUST_CERT", "no" if azure else "yes").strip().lower()
     if "18" in driver or "17" in driver:
-        parts += ["TrustServerCertificate=yes"]  # fine for a local dev server
-    return "mssql+pyodbc:///?odbc_connect=" + quote_plus(";".join(parts))# reads .env, builds the SQL Server connection string
+        parts += [f"TrustServerCertificate={trust}"]    # local dev: yes. Azure SQL: no (certificate is checked)
+        if azure:
+            parts += ["Encrypt=yes"]
+    parts += [f"Connection Timeout={os.getenv('DB_TIMEOUT', '60')}"]   # a paused Azure SQL database needs time to wake up
+    return ";".join(parts)
+
+
+def connection_url():
+    if DB_URL_OVERRIDE:
+        return DB_URL_OVERRIDE
+    return "mssql+pyodbc:///?odbc_connect=" + quote_plus(odbc_connection_string())

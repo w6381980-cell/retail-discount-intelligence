@@ -1,0 +1,12 @@
+.env
+.venv/
+.venv.venv/
+.git/
+data/
+docs/
+paper/
+notebooks/
+tests/
+__pycache__/
+*.pyc
+reports/output/ai_summary.json

@@ -212,11 +212,13 @@ def main():
 
     if eng is not None:
         from sqlalchemy import text
-        rows = [{"p": round(float(p), 4), "c": int(c)} for c, p in cur["churn_prob"].items()]
+        from datetime import datetime
+        _now = datetime.now()
+        rows = [{"p": round(float(p), 4), "c": int(c), "t": _now} for c, p in cur["churn_prob"].items()]
         with eng.begin() as conn:
-            conn.execute(text("UPDATE customer_features SET churn_prob = :p, updated_at = SYSDATETIME() WHERE customer_id = :c"), rows)
+            conn.execute(text("UPDATE customer_features SET churn_prob = :p, updated_at = :t WHERE customer_id = :c"), rows)
         print(f"churn_prob written for {len(rows):,} customers")
 
 
 if __name__ == "__main__":
-    main()# baseline logistic regression + XGBoost, time-based split, SHAP
+    main()

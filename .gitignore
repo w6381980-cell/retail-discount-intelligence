@@ -4,4 +4,7 @@
 __pycache__/
 *.pyc
 data/synthetic/*.csv
-reports/output/
+reports/output/*
+!reports/output/policy_results.csv
+!reports/output/policy_sensitivity.png
+reports/output/ai_summary.json

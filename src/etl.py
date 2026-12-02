@@ -33,7 +33,10 @@ def load():
     with eng.begin() as conn:
         for t in CLEAR_ORDER:
             conn.execute(text(f"DELETE FROM {t}"))
-        conn.execute(text("DBCC CHECKIDENT ('sale_calendar', RESEED, 0)")) if eng.dialect.name == "mssql" else None
+        if eng.dialect.name == "mssql":
+            conn.execute(text("DBCC CHECKIDENT ('sale_calendar', RESEED, 0)"))
+        elif eng.dialect.name == "postgresql":
+            conn.execute(text("ALTER TABLE sale_calendar ALTER COLUMN sale_id RESTART WITH 1"))
 
     with eng.begin() as conn:
         platforms.to_sql("platforms", conn, if_exists="append", index=False)
@@ -55,4 +58,4 @@ if __name__ == "__main__":
         check()
     else:
         check()
-        load()# clean + load into SQL Server
+        load()

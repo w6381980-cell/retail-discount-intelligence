@@ -89,9 +89,16 @@ def _load():
         from sqlalchemy import text
         from db import get_engine
         with get_engine().connect() as conn:
-            feats = pd.read_sql(text("SELECT * FROM customer_features"), conn)
+            # cast DECIMAL to FLOAT inside the database: Python Decimal objects for 470k rows need hundreds of MB
+            feats = pd.read_sql(text(
+                "SELECT customer_id, recency_days, frequency, CAST(monetary AS FLOAT) AS monetary, "
+                "CAST(aov AS FLOAT) AS aov, CAST(discount_share AS FLOAT) AS discount_share, dds_type, "
+                "CAST(clv_estimate AS FLOAT) AS clv_estimate, CAST(clv_margin_adj AS FLOAT) AS clv_margin_adj, "
+                "CAST(churn_prob AS FLOAT) AS churn_prob, segment, updated_at FROM customer_features"), conn)
             orders = pd.read_sql(text("SELECT order_id, customer_id, platform_id, order_date, category, "
-                                      "order_value, discount_amount FROM orders"), conn)
+                                      "CAST(order_value AS FLOAT) AS order_value, "
+                                      "CAST(discount_amount AS FLOAT) AS discount_amount FROM orders"), conn)
+            orders["category"] = orders["category"].astype("category")
             platforms = pd.read_sql(text("SELECT platform_id, platform_name FROM platforms"), conn)
         if feats["segment"].isna().all():
             raise RuntimeError("customer_features has no segments. Run segment.py first.")
